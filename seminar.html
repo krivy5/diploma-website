@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projektový seminár 2</title>
+<meta name="description" content="Materiály k Projektovému semináru 2: prezentácia, kapitola 4, ukážka aplikácie a kľúčové články.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wide">
+  <p class="sub"><a href="index.html">← Projektová stránka</a></p>
+  <h1>Projektový seminár 2</h1>
+  <p class="sub">Automatic Detection and Web Scraping of Real Estate Listings · Bc. Norbert Krivý · školiteľ prof. RNDr. Roman Ďurikovič, PhD.</p>
+</div></header>
+<nav><div class="wide">
+  <a href="#prehlad">Prehľad</a><a href="#prezentacia">1 Prezentácia</a><a href="#kapitola">3 Kapitola 4</a><a href="#aplikacia">4 Ukážka aplikácie</a><a href="clanky.html">5 Články</a><a href="index.html">6 Web projektu</a>
+</div></nav>
+
+<main class="wide">
+
+<section id="prehlad">
+  <h2>Prehľad</h2>
+  <ol class="agenda">
+    <li><b>1</b><a href="#prezentacia">Prezentácia vo forme predobhajoby</a></li>
+    <li><b>3</b><a href="#kapitola">Ucelená kapitola práce: kapitola 4 Software Design (15 strán) s prednými listami, abstraktmi a zoznamom literatúry</a></li>
+    <li><b>4</b><a href="#aplikacia">Ukážka implementácie: snímky obrazovky aplikácie</a></li>
+    <li><b>5</b><a href="clanky.html">Kľúčové preštudované články (MDR, Sherlock, AutoScraper)</a></li>
+    <li><b>6</b><a href="index.html">Webová stránka projektu</a></li>
+  </ol>
+</section>
+
+<section id="prezentacia">
+  <h2>1 Prezentácia</h2>
+  <div class="actions">
+    <a class="btn primary" href="materials/predobhajoba.pptx" download>Stiahnuť PPTX</a>
+    <a class="btn" href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fkrivy5.github.io%2Fdiploma-website%2Fmaterials%2Fpredobhajoba.pptx" target="_blank" rel="noopener">Otvoriť na celú obrazovku</a>
+  </div>
+  <iframe class="viewer" title="Prezentácia k predobhajobe" loading="lazy"
+    src="https://view.officeapps.live.com/op/embed.aspx?src=https%3A%2F%2Fkrivy5.github.io%2Fdiploma-website%2Fmaterials%2Fpredobhajoba.pptx"></iframe>
+</section>
+
+<section id="kapitola">
+  <h2>3 Kapitola 4: Software Design</h2>
+  <p>Ukážka práce: titulný list, čestné vyhlásenie, abstrakty, obsah, zoznamy, zoznam skratiek, kapitola 4 (požiadavky používateľa, architektúra, dátový model, životný cyklus scrapera, dátové toky) a zoznam použitej literatúry.</p>
+  <div class="actions">
+    <a class="btn primary" href="materials/kapitola4.pdf" target="_blank" rel="noopener">Otvoriť PDF</a>
+    <a class="btn" href="materials/kapitola4.pdf" download>Stiahnuť PDF</a>
+  </div>
+  <iframe class="viewer" title="Kapitola 4 Software Design" loading="lazy" src="https://mozilla.github.io/pdf.js/web/viewer.html?file=https%3A%2F%2Fkrivy5.github.io%2Fdiploma-website%2Fmaterials%2Fkapitola4.pdf"></iframe>
+</section>
+
+<section id="aplikacia">
+  <h2>4 Ukážka aplikácie</h2>
+  <p>Snímky deterministickej verzie nástroja spustenej lokálne (7. 12. 2026). Scraper pre <a href="https://www.so-ho.cz/byty/">so-ho.cz</a> vznikol automaticky z URL adresy: nástroj našiel tabuľku so 193 bytmi (relevantnosť R = 0,91), človek ho schválil a prvý beh vrátil 193 riadkov. Zdrojový kód nie je verejný; kliknutím sa snímka otvorí v plnej veľkosti.</p>
+  <div class="gallery">
+    <figure><a href="materials/snimky/new_scraper.png" target="_blank"><img src="materials/snimky/new_scraper.png" alt="Stránka New Scraper" loading="lazy"></a>
+      <figcaption><b>New Scraper:</b> zadanie jednej alebo viacerých URL adries; tvorba prebieha na pozadí.</figcaption></figure>
+    <figure><a href="materials/snimky/approval.png" target="_blank"><img src="materials/snimky/approval.png" alt="Stránka Approval" loading="lazy"></a>
+      <figcaption><b>Approval:</b> kontrola vytvoreného scrapera, náhľad 193 riadkov, výber plánu a schválenie.</figcaption></figure>
+    <figure><a href="materials/snimky/dashboard.png" target="_blank"><img src="materials/snimky/dashboard.png" alt="Dashboard" loading="lazy"></a>
+      <figcaption><b>Dashboard:</b> prehľad scraperov, ich stavu, posledného behu a úspešnosti.</figcaption></figure>
+    <figure><a href="materials/snimky/scraper_detail.png" target="_blank"><img src="materials/snimky/scraper_detail.png" alt="Scraper Detail" loading="lazy"></a>
+      <figcaption><b>Scraper Detail:</b> zdravie scrapera, história behov a stiahnutie dát (CSV, XLSX).</figcaption></figure>
+    <figure><a href="materials/snimky/fix_mode.png" target="_blank"><img src="materials/snimky/fix_mode.png" alt="Fix Mode" loading="lazy"></a>
+      <figcaption><b>Fix Mode:</b> oprava nasadeného scrapera, test výstupu a opätovné nasadenie.</figcaption></figure>
+  </div>
+</section>
+
+<section id="clanky">
+  <h2>5 Kľúčové články</h2>
+  <p>Tri články, ktoré sú pre prácu najdôležitejšie, s popisom a možnými otázkami: <a href="clanky.html">otvoriť podstránku s článkami</a>.</p>
+</section>
+
+</main>
+<footer><div class="wide">Projektový seminár 2, FMFI UK. Zdrojový kód práce nie je verejný, pretože práca vznikla v spolupráci s firmou.</div></footer>
+</body>
+</html>

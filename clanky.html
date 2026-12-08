@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kľúčové články</title>
+<meta name="description" content="Tri kľúčové články k diplomovej práci: MDR, Sherlock a AutoScraper, s popisom a vzťahom k práci.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wide">
+  <p class="sub"><a href="seminar.html">← Projektový seminár 2</a> · <a href="index.html">Projektová stránka</a></p>
+  <h1>Kľúčové články</h1>
+  <p class="sub">Tri články, ktoré sú pre moju prácu najdôležitejšie. Články sa zobrazia priamo na stránke (MDR sa kvôli licencii otvorí u autorov). Ďalšie preštudované práce sú v <a href="materials/literatura.md">zozname literatúry</a>.</p>
+</div></header>
+<nav><div class="wide">
+  <a href="#mdr">MDR (2003)</a><a href="#sherlock">Sherlock (2019)</a><a href="#autoscraper">AutoScraper (2024)</a>
+</div></nav>
+
+<main class="wide">
+
+<section id="mdr">
+<div class="article">
+  <h3>Mining Data Records in Web Pages</h3>
+  <p class="cite">Liu, B., Grossman, R., Zhai, Y. Proceedings of KDD 2003, s. 601–606. <a href="https://doi.org/10.1145/956750.956826">DOI 10.1145/956750.956826</a></p>
+  <dl>
+    <dt>V práci</dt><dd>Kapitola 3 (automatická extrakcia záznamov), kapitola 5 (kandidátske štruktúry).</dd>
+    <dt>Problém</dt><dd>Na webových stránkach sú dáta často v pravidelne opakovaných „dátových záznamoch“ (zoznamy produktov, služieb). Treba ich nájsť automaticky, bez ručného označovania a bez znalosti konkrétnej stránky.</dd>
+    <dt>Metóda</dt><dd>Zo stránky sa postaví strom HTML tagov. Metóda MDR hľadá „generalizované uzly“, teda skupiny susedných uzlov s rovnakým rodičom, ktoré sa navzájom podobajú (porovnanie reťazcov tagov). Susedné podobné uzly tvoria dátovú oblasť a z nej sa vyberú jednotlivé záznamy, aj keď záznam netvorí jeden súvislý podstrom.</dd>
+    <dt>Výsledky</dt><dd>Na 46 stránkach mala MDR recall 99,8 % a precision 100 %, kým staršie systémy OMINI a IEPAD dosiahli recall iba 39 %.</dd>
+    <dt>Vzťah k mojej práci</dt><dd>Priamy predchodca kroku „kandidátske štruktúry“: aj my hľadáme v DOM opakované štruktúry (tabuľky, mriežky z &lt;div&gt;, karty). MDR však nevie povedať, ktorá z nich je zoznam bytov a čo znamenajú stĺpce. To u nás riešia fuzzy relevantnosť (výber zoznamu) a hybridné mapovanie stĺpcov. Navyše pracujeme na stránke vykreslenej v prehliadači.</dd>
+    <dt>Možná otázka</dt><dd class="qa"><b>Čím sa vaša detekcia zoznamu líši od MDR?</b><br>MDR nájde všetky opakované štruktúry, ale neurčí, ktorá je tá správna. My každú kandidátsku štruktúru ohodnotíme piatimi vstupmi (napr. pokrytie kľúčových stĺpcov, typické hodnoty bytov, počet záznamov) a Mamdaniho fuzzy inferenciou vyberieme zoznam bytov. Zvládame aj stránky vykresľované JavaScriptom.</dd>
+  </dl>
+  <div class="actions">
+    <a class="btn primary" href="https://www.cs.uic.edu/~liub/publications/kdd2003-dataRecord.pdf" target="_blank" rel="noopener">Otvoriť článok (stránka autorov)</a>
+  </div>
+  <p class="cite">Článok je chránený autorským právom (ACM) a stránka autorov nedovoľuje jeho vloženie, preto sa otvorí v novej karte.</p>
+</div>
+</section>
+
+<section id="sherlock">
+<div class="article">
+  <h3>Sherlock: A Deep Learning Approach to Semantic Data Type Detection</h3>
+  <p class="cite">Hulsebos, M., Hu, K., Bakker, M., Zgraggen, E., Satyanarayan, A., Kraska, T., Demiralp, Ç., Hidalgo, C. Proceedings of KDD 2019. <a href="https://doi.org/10.1145/3292500.3330993">DOI 10.1145/3292500.3330993</a></p>
+  <dl>
+    <dt>V práci</dt><dd>Kapitola 3 (klasifikácia), kapitola 5 (mapovanie stĺpcov).</dd>
+    <dt>Problém</dt><dd>Pre čistenie dát a mapovanie schém treba vedieť, aký význam (sémantický typ) má stĺpec tabuľky, napr. mesto, dátum narodenia, ISBN. Slovníky a regulárne výrazy sú krehké pri „špinavých“ dátach a pokrývajú málo typov.</dd>
+    <dt>Metóda</dt><dd>Viacvstupová hlboká neurónová sieť. Každý stĺpec opisuje 1 588 príznakmi z jeho hodnôt (štatistiky, rozdelenie znakov, vektorové reprezentácie slov a odsekov). Trénovaná na 686 765 stĺpcoch z korpusu VizNet so 78 typmi z DBpedie, priradenými podľa hlavičiek stĺpcov.</dd>
+    <dt>Výsledky</dt><dd>Vážené F1 skóre 0,89, lepšie ako rozhodovací strom, náhodný les, slovníky, regulárne výrazy aj konsenzus ľudských anotátorov.</dd>
+    <dt>Vzťah k mojej práci</dt><dd>Rieši rovnakú úlohu ako naše mapovanie stĺpcov na cieľovú schému (id, price, floor_area, …), ale z hodnôt a hlbokou sieťou. My kombinujeme ľahší klasifikátor názvov stĺpcov (TF-IDF znakové n-gramy a logistická regresia), podobnosť so slovníkom synoným a vzory hodnôt a nakoniec optimálne priradenie (maďarská metóda). Nepotrebujeme státisíce označených stĺpcov a rozhodnutie vieme vysvetliť.</dd>
+    <dt>Možná otázka</dt><dd class="qa"><b>Prečo nepoužiť na mapovanie stĺpcov hlbokú sieť ako Sherlock?</b><br>Sherlock potreboval takmer 700 tisíc označených stĺpcov; my máme 631 reálnych názvov stĺpcov z realitných stránok. Hybrid z názvu, synoným a vzorov hodnôt je pri malých dátach robustnejší a vysvetliteľný a priradenie zaručí, že každý cieľový stĺpec dostane najviac jeden zdrojový.</dd>
+  </dl>
+  <div class="actions">
+    <button class="btn primary" data-pdf="https://mozilla.github.io/pdf.js/web/viewer.html?file=https%3A%2F%2Farxiv.org%2Fpdf%2F1905.10688" data-frame="f-sherlock">Zobraziť článok</button>
+    <a class="btn" href="https://arxiv.org/abs/1905.10688" target="_blank" rel="noopener">Otvoriť na arXiv</a>
+  </div>
+  <iframe class="viewer" id="f-sherlock" title="Sherlock" hidden></iframe>
+</div>
+</section>
+
+<section id="autoscraper">
+<div class="article">
+  <h3>AutoScraper: A Progressive Understanding Web Agent for Web Scraper Generation</h3>
+  <p class="cite">Huang, W., Gu, Z., Peng, C., Li, Z., Liang, J., Xiao, Y., Wen, L., Chen, Z. Proceedings of EMNLP 2024, s. 2371–2389. <a href="https://doi.org/10.18653/v1/2024.emnlp-main.141">DOI 10.18653/v1/2024.emnlp-main.141</a></p>
+  <dl>
+    <dt>V práci</dt><dd>Kapitola 3 (extrakcia s jazykovými modelmi), kapitola 6 (porovnanie s AI nástrojom).</dd>
+    <dt>Problém</dt><dd>Klasické wrappery sa zle prenášajú na nové weby a jazykové agenty (LLM) sú pri každom spustení drahé a ich výsledok sa nedá znovu použiť. Cieľ: nech LLM raz vygeneruje scraper, ktorý potom beží bez modelu.</dd>
+    <dt>Metóda</dt><dd>Dvojfázový rámec. V progresívnej fáze LLM prechádza hierarchiu HTML zhora nadol, orezáva nepodstatné časti stromu a vytvára extrakčné pravidlá (XPath). Vo fáze syntézy spojí scrapery vytvorené na viacerých stránkach toho istého webu do jedného. Autori zaviedli aj metriku vykonateľnosti (executability), ktorá meria, či scraper funguje na všetkých stránkach webu, nie iba na jednej.</dd>
+    <dt>Výsledky</dt><dd>Na dátach SWDE a dvoch ďalších dátových sadách bol AutoScraper s väčšími modelmi (napr. GPT-4-Turbo) lepší než prístupy CoT a Reflexion: podiel úplne správnych scraperov rástol a podiel nevykonateľných klesal. Malé modely mali s úlohou veľké problémy. Presné čísla sú v tabuľke 2 článku.</dd>
+    <dt>Vzťah k mojej práci</dt><dd>Rovnaký cieľ (automaticky vytvoriť scraper, ktorý potom beží bez modelu), ale pomocou LLM. My scraper vytvárame deterministicky: bez volaní modelu, lacno, opakovateľne (rovnaká stránka dá rovnaký scraper) a vysvetliteľne. Ich metrika vykonateľnosti je blízka našej metrike úspechu na prvý pokus.</dd>
+    <dt>Možná otázka</dt><dd class="qa"><b>Prečo nepoužiť rovno LLM, keď to AutoScraper zvláda?</b><br>Aj AutoScraper ukazuje, že výsledok silno závisí od modelu a malé modely zlyhávajú. Deterministická tvorba nič nestojí, dá sa zopakovať a zdôvodniť a v kapitole 6 porovnávame kvalitu s komerčným AI nástrojom podľa výsledkov na rovnakých stránkach.</dd>
+  </dl>
+  <div class="actions">
+    <button class="btn primary" data-pdf="https://mozilla.github.io/pdf.js/web/viewer.html?file=https%3A%2F%2Fkrivy5.github.io%2Fdiploma-website%2Fmaterials%2Fclanky%2Fautoscraper_2024.pdf" data-frame="f-autoscraper">Zobraziť článok</button>
+    <a class="btn" href="https://aclanthology.org/2024.emnlp-main.141/" target="_blank" rel="noopener">Otvoriť v ACL Anthology</a>
+  </div>
+  <p class="cite">© autori, zverejnené v ACL Anthology pod licenciou <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; kópia článku je na tejto stránke bez zmien.</p>
+  <iframe class="viewer" id="f-autoscraper" title="AutoScraper" hidden></iframe>
+</div>
+</section>
+
+</main>
+<footer><div class="wide">Projektový seminár 2, FMFI UK. Články sa načítavajú zo stránok ich autorov alebo vydavateľov.</div></footer>
+<script>
+document.querySelectorAll('[data-pdf]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var f = document.getElementById(b.getAttribute('data-frame'));
+    if (!f.src) f.src = b.getAttribute('data-pdf');
+    f.hidden = !f.hidden;
+    b.textContent = f.hidden ? 'Zobraziť článok' : 'Skryť článok';
+  });
+});
+</script>
+</body>
+</html>

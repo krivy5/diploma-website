@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Automatická detekcia a extrakcia údajov realitných inzerátov</title>
+<meta name="description" content="Projektová stránka diplomovej práce: Automatic Detection and Web Scraping of Real Estate Listings (FMFI UK, Bratislava).">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Automatická detekcia a extrakcia údajov realitných inzerátov</h1>
+  <p class="sub">Automatic Detection and Web Scraping of Real Estate Listings</p>
+  <dl class="meta">
+    <div><dt>Autor</dt><dd>Bc. Norbert Krivý</dd></div>
+    <div><dt>Školiteľ</dt><dd>prof. RNDr. Roman Ďurikovič, PhD.</dd></div>
+    <div><dt>Konzultant</dt><dd>Ing. Peter Kanoš</dd></div>
+    <div><dt>Pracovisko</dt><dd>FMFI UK Bratislava, študijný program Aplikovaná informatika</dd></div>
+    <div><dt>Rok</dt><dd>2026 (Projektový seminár 2)</dd></div>
+  </dl>
+</div></header>
+<nav><div class="wrap">
+  <a href="seminar.html"><strong>Projektový seminár 2</strong></a><a href="#o-projekte">O projekte</a><a href="#ako-to-funguje">Ako to funguje</a><a href="#priebeh">Priebeh práce</a><a href="#materialy">Materiály</a><a href="#kniznice">Knižnice</a><a href="#ukazka">Ukážka</a><a href="#kontakt">Kontakt</a>
+</div></nav>
+
+<main class="wrap">
+
+<p class="highlight">Materiály na Projektový seminár 2 (prezentácia, kapitola 4, ukážka aplikácie, kľúčové články) sú spolu na stránke <a href="seminar.html">Projektový seminár 2</a>.</p>
+
+<section id="o-projekte">
+  <h2>O projekte</h2>
+  <h3>Problém</h3>
+  <p>Developeri nových bytových projektov zverejňujú ponuku jednotiek (byty, ceny, plochy, dostupnosť) na vlastných weboch, každý v inej podobe: tabuľka, mriežka kariet, stránkovaný zoznam, údaje načítané JavaScriptom. Sledovať trh znamená pre každý web ručne pripraviť a udržiavať vlastný scraper.</p>
+  <h3>Cieľ</h3>
+  <p>Nástroj v jazyku Python 3.12, ktorý po zadaní URL adresy sám nájde na stránke zoznam rezidenčných jednotiek, vytvorí scraper a údaje zapíše do CSV s normalizovanými stĺpcami. Podstatnosť údajov sa hodnotí fuzzy logikou a strojovým učením. Súčasťou je jednoduché webové rozhranie s exportom (CSV, XLSX) a denné plánované behy.</p>
+  <h3>Prístup</h3>
+  <p>Scraper nevzniká generovaním kódu: je to pevná šablóna a konfigurácia, ktorú nástroj vyplní. Každé rozhodnutie robí deterministický algoritmus (pravidlá, fuzzy inferencia a natrénovaný klasifikátor s pevnými váhami), takže rovnaké HTML na vstupe dáva rovnaký výstup. Keď si nástroj nie je istý, rozhodne človek: ponúkne kandidátov a čaká na schválenie.</p>
+  <p class="note"><strong>Zdrojový kód nie je verejný</strong>, pretože práca vznikla v spolupráci s firmou. Na tejto stránke sú preto len popis, postup a materiály.</p>
+</section>
+
+<section id="ako-to-funguje">
+  <h2>Ako to funguje</h2>
+  <p>Tvorba scrapera prebieha v krokoch:</p>
+  <ol class="steps">
+    <li><strong>Získanie stránky</strong> prehliadačom (JavaScript, cookie lišta, časové limity).</li>
+    <li><strong>Kandidáti:</strong> štrukturálna analýza DOM nájde skupiny opakovaných záznamov (tabuľky, karty, mriežky).</li>
+    <li><strong>Výber stránky:</strong> aktuálna alebo o jeden odkaz hlbšie, podľa nameranej relevantnosti.</li>
+    <li><strong>Fuzzy relevantnosť</strong> každej skupiny (viď nižšie).</li>
+    <li><strong>Čítanie záznamov</strong> do dvojíc „štítok → hodnota“.</li>
+    <li><strong>Mapovanie stĺpcov</strong> do jednotnej schémy (viď nižšie).</li>
+    <li><strong>Stránkovanie</strong> s overením, že počet záznamov naozaj rastie.</li>
+    <li><strong>Detaily jednotiek</strong> doplnia ďalšie stĺpce zo vzorky detailových stránok.</li>
+    <li><strong>Kompilácia, overenie a návrh čistenia:</strong> scraper z pevnej šablóny, kontrola riadkov a navrhnutá normalizácia hodnôt.</li>
+    <li><strong>Schválenie človekom</strong> a následné denné behy.</li>
+  </ol>
+  <h3>Fuzzy relevantnosť</h3>
+  <p>Pre každú skupinu záznamov sa spočíta päť veličín: pokrytie kľúčových stĺpcov, podiel typických hodnôt (cena, plocha, dispozícia), počet záznamov, štrukturálna konzistencia a šum (menu, pätička, cookie). Mamdaniho fuzzy inferencia z nich pravidlami typu „AK je pokrytie vysoké A hodnoty typické, TAK je relevantnosť veľmi vysoká“ vyrobí skóre od 0 do 1. Vyberie sa skupina s najvyšším skóre a pri nízkom skóre rozhodne človek.</p>
+  <h3>Hybridné mapovanie stĺpcov</h3>
+  <p>Skóre stĺpca pre kanonickú triedu (napr. cena, plocha, podlažie) je vážený súčet troch signálov: pravdepodobnosť z klasifikátora názvov stĺpcov (scikit-learn), fuzzy podobnosť s slovníkom synoným (rapidfuzz) a zhoda hodnôt so vzorom triedy. Triedy sa priraďujú globálne tak, aby každú dostal najviac jeden stĺpec (SciPy).</p>
+</section>
+
+<section id="priebeh">
+  <h2>Priebeh práce</h2>
+  <ol class="timeline">
+    <li><time datetime="2025-10">10/2025</time>Schválené zadanie práce.</li>
+    <li><time datetime="2026-02">02/2026</time>Prototyp nástroja s klasifikátorom názvov stĺpcov a ručné vyhodnotenie na reálnych stránkach.</li>
+    <li><time datetime="2026-10">10/2026</time>Deterministická verzia (tvorba scrapera bez jazykového modelu) a prvé meranie na vývojovej množine. Priebežný údaj: 16 z 20 vývojových stránok vytvorilo scraper (vývojová množina, nie evaluácia). Správnosť extrahovaných dát sa tým nehodnotí.</li>
+    <li><time datetime="2026-11">11/2026</time>Písanie kapitol 2 a 4.</li>
+    <li><time datetime="2026-12">12/2026</time>Kapitola 4 (Software Design), snímky aplikácie a výber kľúčových článkov pre Projektový seminár 2.</li>
+    <li><time datetime="2026-12-11">12/2026</time>Predobhajoba 11. 12. 2026.</li>
+  </ol>
+</section>
+
+<section id="materialy">
+  <h2>Materiály</h2>
+  <p>Položky označené „pripravuje sa“ sa doplnia pred predobhajobou.</p>
+  <ul class="cards" id="material-list">
+    <li class="card pending" data-file="predobhajoba.pptx"><strong>Prezentácia k predobhajobe <em>pripravuje sa</em></strong><span>materials/predobhajoba.pptx</span></li>
+    <li class="card pending" data-file="kapitola4.pdf"><strong>Kapitola 4 práce <em>pripravuje sa</em></strong><span>materials/kapitola4.pdf</span></li>
+    <li class="card pending" data-file="literatura.md"><strong>Preštudované články a literatúra <em>pripravuje sa</em></strong><span>materials/literatura.md</span></li>
+    <li class="card"><strong><a href="clanky.html">Kľúčové články</a></strong><span>MDR, Sherlock, AutoScraper s popisom</span></li>
+    <li class="card"><strong><a href="seminar.html#aplikacia">Snímky aplikácie</a></strong><span>New Scraper, Approval, Dashboard, Scraper Detail, Fix Mode</span></li>
+  </ul>
+</section>
+
+<section id="kniznice">
+  <h2>Knižnice a technológie</h2>
+  <ul class="cards">
+    <li class="card"><strong><a href="https://www.python.org/">Python 3.12</a></strong><span>implementačný jazyk</span></li>
+    <li class="card"><strong><a href="https://fastapi.tiangolo.com/">FastAPI</a></strong><span>backend a API</span></li>
+    <li class="card"><strong><a href="https://www.postgresql.org/">PostgreSQL</a></strong><span>databáza</span></li>
+    <li class="card"><strong><a href="https://www.sqlalchemy.org/">SQLAlchemy</a></strong><span>prístup k databáze</span></li>
+    <li class="card"><strong><a href="https://docs.celeryq.dev/">Celery</a></strong><span>plánované a asynchrónne úlohy</span></li>
+    <li class="card"><strong><a href="https://redis.io/">Redis</a></strong><span>broker úloh</span></li>
+    <li class="card"><strong><a href="https://playwright.dev/python/">Playwright</a></strong><span>vykresľovanie stránok v prehliadači</span></li>
+    <li class="card"><strong><a href="https://www.crummy.com/software/BeautifulSoup/">BeautifulSoup</a></strong><span>spracovanie HTML</span></li>
+    <li class="card"><strong><a href="https://scikit-learn.org/">scikit-learn</a></strong><span>klasifikátor názvov stĺpcov</span></li>
+    <li class="card"><strong><a href="https://rapidfuzz.github.io/RapidFuzz/">rapidfuzz</a></strong><span>fuzzy podobnosť reťazcov</span></li>
+    <li class="card"><strong><a href="https://scipy.org/">SciPy</a></strong><span>priraďovacia úloha (maďarský algoritmus)</span></li>
+  </ul>
+</section>
+
+<section id="ukazka">
+  <h2>Ukážka aplikácie</h2>
+  <p>Snímky deterministickej verzie nástroja (7. 12. 2026): scraper pre so-ho.cz vznikol automaticky z URL adresy, nástroj našiel tabuľku so 193 bytmi a po schválení ich prvý beh stiahol. Všetky snímky s popisom sú na stránke <a href="seminar.html#aplikacia">Projektový seminár 2</a>.</p>
+  <div class="gallery">
+    <figure><a href="materials/snimky/approval.png" target="_blank"><img src="materials/snimky/approval.png" alt="Stránka Approval" loading="lazy"></a>
+      <figcaption>Approval: kontrola a schválenie vytvoreného scrapera.</figcaption></figure>
+    <figure><a href="materials/snimky/scraper_detail.png" target="_blank"><img src="materials/snimky/scraper_detail.png" alt="Scraper Detail" loading="lazy"></a>
+      <figcaption>Scraper Detail: zdravie a história behov.</figcaption></figure>
+  </div>
+  <figure class="demo" id="demo">
+    <div class="placeholder" id="demo-ph">Animovaná ukážka aplikácie (materials/demo.gif) sa pripravuje.</div>
+  </figure>
+</section>
+
+<section id="kontakt">
+  <h2>Kontakt a autor</h2>
+  <p>Bc. Norbert Krivý, Fakulta matematiky, fyziky a informatiky Univerzity Komenského v Bratislave, Aplikovaná informatika.<br>
+  Školiteľ: prof. RNDr. Roman Ďurikovič, PhD. Konzultant: Ing. Peter Kanoš.</p>
+  <p>GitHub: <a href="https://github.com/krivy5">krivy5</a></p>
+</section>
+</main>
+
+<footer><div class="wrap">Stránka vznikla ako súčasť predmetu Projektový seminár 2, FMFI UK. Zdrojový kód práce nie je verejný, pretože práca vznikla v spolupráci s firmou.</div></footer>
+
+<script>
+/* Zoznam súborov, ktoré sú v priečinku materials/ hotové. Po pridaní súboru ho sem doplňte. */
+var READY = ['predobhajoba.pptx', 'kapitola4.pdf', 'literatura.md'];
+(function () {
+  document.querySelectorAll('#material-list [data-file]').forEach(function (li) {
+    var f = li.getAttribute('data-file');
+    if (READY.indexOf(f) < 0) return;
+    var s = li.querySelector('strong'), em = s.querySelector('em');
+    if (em) em.remove();
+    var a = document.createElement('a');
+    a.href = 'materials/' + f; a.textContent = s.textContent.trim();
+    s.textContent = ''; s.appendChild(a);
+    li.classList.remove('pending');
+  });
+  if (READY.indexOf('demo.gif') >= 0) {
+    var img = document.createElement('img');
+    img.src = 'materials/demo.gif'; img.alt = 'Animovaná ukážka aplikácie';
+    var ph = document.getElementById('demo-ph');
+    ph.replaceWith(img);
+  }
+})();
+</script>
+</body>
+</html>

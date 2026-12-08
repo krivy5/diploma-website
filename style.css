@@ -63,3 +63,4 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;paddi
 .qa{border-left:3px solid var(--accent);padding-left:10px}
 nav .wide{display:flex;flex-wrap:wrap;gap:4px 18px;padding-top:8px;padding-bottom:8px;font-size:.92rem}
 header.top .wide{padding-top:20px;padding-bottom:18px}
+.article dd.qa{margin-top:14px}
